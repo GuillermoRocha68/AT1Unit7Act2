@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Rocha’s English Class: Unit 7 Activity 2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Britain Theme & Shiny Effects */
+        .shiny-input {
+            border: 2px solid #012169; /* British Blue */
+            box-shadow: 0 0 10px rgba(1, 33, 105, 0.4), inset 0 0 5px rgba(1, 33, 105, 0.2);
+            border-radius: 8px;
+            padding: 0.5rem;
+            outline: none;
+            transition: all 0.3s ease;
+            background-color: rgba(255, 255, 255, 0.95);
+            color: #000;
+        }
+        .shiny-input:focus {
+            box-shadow: 0 0 15px rgba(200, 16, 46, 0.6), inset 0 0 8px rgba(200, 16, 46, 0.3); /* British Red glow on focus */
+            border-color: #C8102E;
+        }
+
+        .dark .shiny-input {
+            border: 2px solid #C8102E; 
+            box-shadow: 0 0 10px rgba(200, 16, 46, 0.6), inset 0 0 5px rgba(200, 16, 46, 0.4);
+            background-color: #2d3748;
+            color: #fff;
+        }
+        .dark .shiny-input:focus {
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.6), inset 0 0 8px rgba(255, 215, 0, 0.3);
+            border-color: #FFD700;
+        }
+
+        /* Make calendar icon very visible */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            transform: scale(1.6);
+            padding: 5px;
+            filter: invert(0.2) sepia(1) saturate(5) hue-rotate(200deg);
+        }
+        .dark input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.8) sepia(1) saturate(5) hue-rotate(320deg);
+        }
+
+        .btn-shiny {
+            background: linear-gradient(135deg, #012169 0%, #1e40af 100%);
+            color: white;
+            border: 2px solid #87ceeb;
+            box-shadow: 0 0 12px rgba(135, 206, 235, 0.8);
+            transition: all 0.2s;
+        }
+        .btn-shiny:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(135, 206, 235, 1);
+        }
+        .btn-shiny:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .dark .btn-shiny {
+            background: linear-gradient(135deg, #C8102E 0%, #991b1b 100%);
+            border: 2px solid #fca5a5;
+            box-shadow: 0 0 12px rgba(252, 165, 165, 0.6);
+        }
+
+        .feedback-correct { color: #15803d; font-weight: bold; }
+        .dark .feedback-correct { color: #4ade80; }
+        .feedback-incorrect { color: #b91c1c; font-weight: bold; }
+        .dark .feedback-incorrect { color: #f87171; }
+        
+        .activity-section { display: none; }
+        .activity-section.active { display: block; animation: fadeIn 0.5s; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .uk-flag-bg {
+            background-image: radial-gradient(circle at center, rgba(255,255,255,0.1) 0%, rgba(1, 33, 105, 0.05) 100%);
+        }
+        .dark .uk-flag-bg {
+            background-image: radial-gradient(circle at center, rgba(0,0,0,0.2) 0%, rgba(200, 16, 46, 0.05) 100%);
+        }
+    </style>
+</head>
+<body class="bg-blue-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100 uk-flag-bg min-h-screen pb-20">
+
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 shadow-md p-4 sticky top-0 z-50 transition-colors border-b-4 border-red-600 dark:border-blue-600">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <h1 class="text-2xl font-extrabold text-blue-900 dark:text-white flex items-center gap-2">
+                🇬🇧 Mr. Rocha’s English Class: Unit 7 Activity 2
+            </h1>
+            <div class="flex items-center gap-4">
+                <button id="darkModeBtn" class="p-2 rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition" onclick="toggleDarkMode()">
+                    <svg id="moonIcon" class="w-6 h-6 text-gray-800 hidden dark:block text-yellow-300" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                    <svg id="sunIcon" class="w-6 h-6 text-gray-800 dark:hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4.22 2.32a1 1 0 011.415 0l.708.707a1 1 0 01-1.414 1.415l-.707-.708a1 1 0 010-1.414zm3.78 5.68a1 1 0 010 2h-1a1 1 0 110-2h1zM14.22 15.48a1 1 0 010 1.415l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.415 0zM10 16a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zm-4.22-.52a1 1 0 010-1.415l-.707-.707a1 1 0 011.414-1.414l.707.708a1 1 0 01-1.415 1.414zM4 10a1 1 0 01-1-1H2a1 1 0 110 2h1a1 1 0 011-1zm1.78-4.22a1 1 0 011.415-1.415l.707.707a1 1 0 01-1.414 1.414l-.707-.707a1 1 0 010-1.415zM10 5a5 5 0 100 10 5 5 0 000-10z" clip-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="w-full bg-gray-300 dark:bg-gray-700 h-3">
+        <div id="progressBar" class="bg-blue-600 dark:bg-red-600 h-3 transition-all duration-500" style="width: 0%;"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto mt-8 p-4">
+        
+        <!-- Intro Section (Section 0) -->
+        <section id="section-0" class="activity-section active bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+            <h2 class="text-3xl font-bold mb-6 text-center text-blue-800 dark:text-red-400">Welcome to Unit 7!</h2>
+            
+            <div class="mb-6">
+                <img src="image1.jpg" alt="Unit 7 Introduction" class="w-full max-h-96 object-contain rounded-lg shadow-md border-2 border-blue-200 dark:border-gray-600" onerror="this.src='https://via.placeholder.com/800x400?text=Image+1+Placeholder';">
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-6 justify-center items-center mb-8">
+                <div class="w-full md:w-1/2">
+                    <label class="block text-lg font-semibold mb-2">Student Name:</label>
+                    <input type="text" id="studentName" placeholder="Type your full name here" class="w-full shiny-input text-lg">
+                </div>
+                <div class="w-full md:w-1/2">
+                    <label class="block text-lg font-semibold mb-2">Select Date:</label>
+                    <input type="date" id="studentDate" class="w-full shiny-input text-lg cursor-pointer">
+                </div>
+            </div>
+
+            <div class="flex justify-center mt-8">
+                <button onclick="nextSection()" class="btn-shiny px-8 py-3 rounded-lg text-xl font-bold shadow-lg w-full md:w-auto">Start Activity</button>
+            </div>
+        </section>
+
+        <!-- Activity 1 -->
+        <section id="section-1" class="activity-section bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+            <h2 class="text-2xl font-bold mb-4 border-b pb-2 text-blue-800 dark:text-red-400">Activity 1: Listening Comprehension</h2>
+            <p class="mb-4 text-lg">Listen to the song and complete the text with the missing words. Every 10th word is missing.</p>
+            
+            <div class="mb-6 flex justify-center">
+                <video controls class="w-full max-w-lg rounded-lg shadow-md border-2 border-gray-300 dark:border-gray-600 shiny-input">
+                    <source src="video1.mp4" type="video/mp4">
+                    Your browser does not support HTML video.
+                </video>
+            </div>
+
+            <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-lg leading-loose text-lg shadow-inner" id="act1-container">
+                <!-- Text injected via JS -->
+            </div>
+            
+            <div id="act1-feedback" class="mt-4 hidden"></div>
+
+            <div class="flex justify-between mt-8 border-t pt-4 border-gray-300 dark:border-gray-600">
+                <button onclick="prevSection()" class="btn-shiny px-6 py-2 rounded-lg font-bold">Back</button>
+                <button onclick="checkAct1()" id="btn-check-1" class="btn-shiny px-6 py-2 rounded-lg font-bold bg-green-600 border-green-400">Check Answers</button>
+                <button onclick="nextSection()" class="btn-shiny px-6 py-2 rounded-lg font-bold">Next Activity</button>
+            </div>
+        </section>
+
+        <!-- Activity 2 -->
+        <section id="section-2" class="activity-section bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+            <h2 class="text-2xl font-bold mb-4 border-b pb-2 text-blue-800 dark:text-red-400">Activity 2: Inventions Match</h2>
+            <p class="mb-4 text-lg">Look at the pictures of different inventions. Match them with the phrases. Then write a short sentence explaining each.</p>
+            
+            <div class="mb-6">
+                <img src="image2.jpg" alt="Inventions" class="w-full max-h-80 object-contain rounded-lg shadow-md border-2 border-blue-200 dark:border-gray-600" onerror="this.src='https://via.placeholder.com/800x400?text=Image+2+Placeholder';">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="act2-container">
+                <!-- Injected via JS -->
+            </div>
+
+            <div id="act2-feedback" class="mt-4 hidden"></div>
+
+            <div class="flex justify-between mt-8 border-t pt-4 border-gray-300 dark:border-gray-600">
+                <button onclick="prevSection()" class="btn-shiny px-6 py-2 rounded-lg font-bold">Back</button>
+                <button onclick="checkAct2()" id="btn-check-2" class="btn-shiny px-6 py-2 rounded-lg font-bold bg-green-600 border-green-400">Check Answers</button>
+                <button onclick="nextSection()" class="btn-shiny px-6 py-2 rounded-lg font-bold">Next Activity</button>
+            </div>
+        </section>
+
+        <!-- Activity 3 -->
+        <section id="section-3" class="activity-section bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+            <h2 class="text-2xl font-bold mb-4 border-b pb-2 text-blue-800 dark:text-red-400">Activity 3: Match Sentence Halves</h2>
+            <p class="mb-4 text-lg">An expert is talking to a group of teenagers about becoming an inventor. Match the sentence halves (1-4) with (a-d). Then listen and check.</p>
+            
+            <div class="mb-6 flex justify-center">
+                <audio controls class="w-full max-w-md shiny-input rounded-full">
+                    <source src="audio1.mp3" type="audio/mpeg">
+                    Your browser does not support the audio element.
+                </audio>
+            </div>
+
+            <div class="bg-blue-50 dark:bg-gray-700 p-4 rounded-lg mb-6 shadow-sm border border-blue-100 dark:border-gray-600">
+                <p><strong>a.</strong> to make people’s lives easier.</p>
+                <p><strong>b.</strong> to become an inventor.</p>
+                <p><strong>c.</strong> get a job first before trying to become an inventor.</p>
+                <p><strong>d.</strong> to work on more than one invention at a time.</p>
+            </div>
+
+            <div class="space-y-4" id="act3-container">
+                <!-- JS Injected -->
+            </div>
+
+            <div id="act3-feedback" class="mt-4 hidden"></div>
+
+            <div class="flex justify-between mt-8 border-t pt-4 border-gray-300 dark:border-gray-600">
+                <button onclick="prevSection()" class="btn-shiny px-6 py-2 rounded-lg font-bold">Back</button>
+                <button onclick="checkAct3()" id="btn-check-3" class="btn-shiny px-6 py-2 rounded-lg font-bold bg-green-600 border-green-400">Check Answers</button>
+                <button onclick="nextSection()" class="btn-shiny px-6 py-2 rounded-lg font-bold">Next Activity</button>
+            </div>
+        </section>
+
+        <!-- Activity 4 -->
+        <section id="section-4" class="activity-section bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+            <h2 class="text-2xl font-bold mb-4 border-b pb-2 text-blue-800 dark:text-red-400">Activity 4: Should / Shouldn't</h2>
+            <p class="mb-4 text-lg">Complete the expert’s answers with <strong>should</strong> or <strong>shouldn't</strong>. Listen again to check.</p>
+            
+            <div class="mb-6 flex justify-center">
+                <audio controls class="w-full max-w-md shiny-input rounded-full">
+                    <source src="audio1.mp3" type="audio/mpeg">
+                    Your browser does not support the audio element.
+                </audio>
+            </div>
+
+            <div class="space-y-4 text-lg" id="act4-container">
+                <!-- JS Injected -->
+            </div>
+
+            <div id="act4-feedback" class="mt-4 hidden"></div>
+
+            <div class="flex justify-between mt-8 border-t pt-4 border-gray-300 dark:border-gray-600">
+                <button onclick="prevSection()" class="btn-shiny px-6 py-2 rounded-lg font-bold">Back</button>
+                <button onclick="checkAct4()" id="btn-check-4" class="btn-shiny px-6 py-2 rounded-lg font-bold bg-green-600 border-green-400">Check Answers</button>
+                <button onclick="nextSection()" class="btn-shiny px-6 py-2 rounded-lg font-bold">Next Activity</button>
+            </div>
+        </section>
+
+        <!-- Activity 5 -->
+        <section id="section-5" class="activity-section bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+            <h2 class="text-2xl font-bold mb-4 border-b pb-2 text-blue-800 dark:text-red-400">Activity 5: Giving Advice</h2>
+            <p class="mb-4 text-lg">Read the texts from 7th-grade students describing their problems. Write suggestions for each person using <strong>should</strong> or <strong>shouldn't</strong> in complete sentences.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="act5-container">
+                <!-- JS Injected -->
+            </div>
+
+            <div id="act5-feedback" class="mt-4 hidden"></div>
+
+            <div class="flex justify-between mt-8 border-t pt-4 border-gray-300 dark:border-gray-600">
+                <button onclick="prevSection()" class="btn-shiny px-6 py-2 rounded-lg font-bold">Back</button>
+                <button onclick="checkAct5()" id="btn-check-5" class="btn-shiny px-6 py-2 rounded-lg font-bold bg-green-600 border-green-400">Check Answers</button>
+                <button onclick="nextSection()" class="btn-shiny px-6 py-2 rounded-lg font-bold">Next Activity</button>
+            </div>
+        </section>
+
+        <!-- Activity 6 -->
+        <section id="section-6" class="activity-section bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+            <h2 class="text-2xl font-bold mb-4 border-b pb-2 text-blue-800 dark:text-red-400">Activity 6: Future Reading Comprehension</h2>
+            <p class="mb-4 text-lg">Read the product reviews from the year 2066 and answer the questions.</p>
+            
+            <div class="bg-indigo-50 dark:bg-gray-700 p-6 rounded-lg mb-6 shadow-sm border border-indigo-100 dark:border-gray-600 text-lg leading-relaxed">
+                <h3 class="font-bold text-xl mb-2">Trendy-wise</h3>
+                <p class="mb-4">Are you tired of choosing a cool outfit to wear for special occasions? Well, now you don’t have to! The all-new Trendy-wise is easy to use and you don’t have to be trendy to use it. However, before you can use it, you have to take photos of all the clothes in your wardrobe. And you mustn’t forget to take photos of all your shoes and socks, too. Then all you have to do is click on a photo of, for example, a blue T-shirt. The Trendy-wise selects photos of pants or skirts, shoes, socks, etc., from your wardrobe to go with this T-shirt. Each time it creates a different outfit for you and the outfits are all very trendy. Oh, I almost forgot! You also have to type in the kind of event/occasion, for example: a concert or a birthday party.</p>
+                
+                <h3 class="font-bold text-xl mb-2 mt-6">DreamCatcher</h3>
+                <p>Do you sometimes have bad dreams? Do you wake up scared or unhappy? Yes? Then you should buy the DreamCatcher. This is how it works: Put the machine on your head before you go to bed. Tell it what you want or don’t want by speaking into the microphone – for example: “I want dreams where I win a singing competition” or “I don’t want dreams about falling.” When you are asleep, DreamCatcher will follow your dreams and make sure you get what you want. Imagine that in your dream you do something dangerous. DreamCatcher will make sure you’re safe. Here’s an example: Let’s say you start to climb a high mountain. You don’t have to worry because the DreamCatcher will make you walk back down again. But you mustn’t use the machine every night. It will only work every three days.</p>
+            </div>
+
+            <div class="space-y-4" id="act6-container">
+                <!-- JS Injected -->
+            </div>
+
+            <div id="act6-feedback" class="mt-4 hidden"></div>
+
+            <div class="flex justify-between mt-8 border-t pt-4 border-gray-300 dark:border-gray-600">
+                <button onclick="prevSection()" class="btn-shiny px-6 py-2 rounded-lg font-bold">Back</button>
+                <button onclick="checkAct6()" id="btn-check-6" class="btn-shiny px-6 py-2 rounded-lg font-bold bg-green-600 border-green-400">Check Answers</button>
+                <button onclick="nextSection()" class="btn-shiny px-6 py-2 rounded-lg font-bold">Next Activity</button>
+            </div>
+        </section>
+
+        <!-- Activity 7 -->
+        <section id="section-7" class="activity-section bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+            <h2 class="text-2xl font-bold mb-4 border-b pb-2 text-blue-800 dark:text-red-400">Activity 7: Irregular Verbs Challenge</h2>
+            <p class="mb-4 text-lg">Change the 20 irregular verbs from present to past tense and past perfect.</p>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-blue-100 dark:bg-gray-600">
+                            <th class="p-3 border-b-2 border-blue-300 dark:border-gray-500">Present (Base)</th>
+                            <th class="p-3 border-b-2 border-blue-300 dark:border-gray-500">Past Tense</th>
+                            <th class="p-3 border-b-2 border-blue-300 dark:border-gray-500">Past Perfect</th>
+                        </tr>
+                    </thead>
+                    <tbody id="act7-container">
+                        <!-- JS Injected -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="act7-feedback" class="mt-4 hidden"></div>
+
+            <div class="flex justify-between mt-8 border-t pt-4 border-gray-300 dark:border-gray-600">
+                <button onclick="prevSection()" class="btn-shiny px-6 py-2 rounded-lg font-bold">Back</button>
+                <button onclick="checkAct7()" id="btn-check-7" class="btn-shiny px-6 py-2 rounded-lg font-bold bg-green-600 border-green-400">Check Answers</button>
+                <button onclick="nextSection()" class="btn-shiny px-6 py-2 rounded-lg font-bold">Next Activity</button>
+            </div>
+        </section>
+
+        <!-- Activity 8 -->
+        <section id="section-8" class="activity-section bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+            <h2 class="text-2xl font-bold mb-4 border-b pb-2 text-blue-800 dark:text-red-400">Activity 8: Self-Evaluation</h2>
+            <p class="mb-4 text-lg">Evaluate your learning. Select how much you agree with the following statements.</p>
+            
+            <div class="space-y-6" id="act8-container">
+                <!-- JS Injected -->
+            </div>
+
+            <div class="flex justify-between mt-8 border-t pt-4 border-gray-300 dark:border-gray-600">
+                <button onclick="prevSection()" class="btn-shiny px-6 py-2 rounded-lg font-bold">Back</button>
+                <button onclick="submitAll()" class="btn-shiny px-8 py-3 rounded-lg font-bold bg-red-600 border-red-400 text-xl animate-pulse hover:animate-none">Submit All Results</button>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="section-9" class="activity-section bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+            <h2 class="text-3xl font-extrabold mb-6 text-center text-blue-900 dark:text-red-400">Final Results & Recommendations</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl shadow-inner">
+                    <h3 class="text-xl font-bold mb-4 text-center">Score Breakdown</h3>
+                    <canvas id="resultsChart"></canvas>
+                </div>
+                
+                <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-xl shadow-inner border-2 border-yellow-400">
+                    <h3 class="text-xl font-bold mb-4 text-yellow-600 dark:text-yellow-400 flex items-center gap-2">
+                        💡 8 Specific Recommendations
+                    </h3>
+                    <ul id="recommendationsList" class="space-y-3 list-disc list-inside text-lg">
+                        <!-- JS injected -->
+                    </ul>
+                </div>
+            </div>
+
+            <div class="text-center mb-8 bg-blue-100 dark:bg-blue-900 p-6 rounded-lg shadow-md border border-blue-300 dark:border-blue-700">
+                <h3 class="text-2xl font-bold">Overall Performance</h3>
+                <p id="overallScoreText" class="text-xl mt-2"></p>
+                <p id="overallFeedbackText" class="mt-2 font-semibold"></p>
+            </div>
+
+            <div class="flex justify-center flex-wrap gap-4 mt-8 border-t pt-8 border-gray-300 dark:border-gray-600">
+                <p class="w-full text-center font-bold mb-2">Review your activities:</p>
+                <button onclick="goToSection(1)" class="btn-shiny px-4 py-2 rounded text-sm">Review Act 1</button>
+                <button onclick="goToSection(2)" class="btn-shiny px-4 py-2 rounded text-sm">Review Act 2</button>
+                <button onclick="goToSection(3)" class="btn-shiny px-4 py-2 rounded text-sm">Review Act 3</button>
+                <button onclick="goToSection(4)" class="btn-shiny px-4 py-2 rounded text-sm">Review Act 4</button>
+                <button onclick="goToSection(5)" class="btn-shiny px-4 py-2 rounded text-sm">Review Act 5</button>
+                <button onclick="goToSection(6)" class="btn-shiny px-4 py-2 rounded text-sm">Review Act 6</button>
+                <button onclick="goToSection(7)" class="btn-shiny px-4 py-2 rounded text-sm">Review Act 7</button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- State Management ---
+        let currentSection = 0;
+        const totalSections = 9; // 0 to 9
+        let scores = {
+            act1: { correct: 0, total: 25 },
+            act2: { correct: 0, total: 4 },
+            act3: { correct: 0, total: 4 },
+            act4: { correct: 0, total: 6 },
+            act5: { correct: 0, total: 4 }, // Evaluated on effort
+            act6: { correct: 0, total: 6 },
+            act7: { correct: 0, total: 40 } // 20 past, 20 past perfect
+        };
+        let chartInstance = null;
+
+        // --- Dark Mode Toggle ---
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // --- Navigation ---
+        function updateProgressBar() {
+            const progress = (currentSection / (totalSections - 1)) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        }
+
+        function showSection(index) {
+            document.querySelectorAll('.activity-section').forEach((sec, i) => {
+                if (i === index) sec.classList.add('active');
+                else sec.classList.remove('active');
+            });
+            currentSection = index;
+            updateProgressBar();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function nextSection() {
+            if (currentSection < totalSections - 1) {
+                if(currentSection === 0) {
+                    // Check if name and date are somewhat filled (optional but good practice)
+                    const n = document.getElementById('studentName').value;
+                    const d = document.getElementById('studentDate').value;
+                    if(!n || !d) {
+                        alert("Please enter your name and select a date to proceed.");
+                        return;
+                    }
+                }
+                showSection(currentSection + 1);
+            }
+        }
+
+        function prevSection() {
+            if (currentSection > 0) showSection(currentSection - 1);
+        }
+
+        function goToSection(index) {
+            showSection(index);
+        }
+
+        // --- Activity Data & Generation ---
+        
+        // Activity 1
+        const songTextRaw = "How can I just let you walk away? Just let you leave without a trace. When I stand here taking every breath with you. You're the only one who really knew me at all. How can you just walk away from me When all I can do is watch you leave 'Cause you shed the laughter around the pain And even shed the tears You're the only one who really knew me wrong So take a look at me now Well, there's just an empty space And there's nothing left here to remind me Just the memory of your face Well, take a look at me now Well, there's just an empty space And you coming back to me is against the odds And that's what I've got to wait I wish I could just make you turn around Turn around and see me cry There's so much I need to say to you So many reasons why You're the only one who really knew me at all So take a look at me now Well, there's just an empty space And there's nothing left here to remind me Just a memory of your face Now take a look at me now 'Cause there's just an empty space To wait for you is all I can do And that's what I've gotta face Take a good look at me now 'Cause I'll still be standing here And you coming back to me Is against all of It's the chance I've gotta take Take a look at me now.";
+        const act1Words = songTextRaw.split(' ');
+        const act1Answers = [];
+        
+        function generateAct1() {
+            const container = document.getElementById('act1-container');
+            let html = '';
+            let wordCount = 0;
+            
+            act1Words.forEach((word, index) => {
+                wordCount++;
+                // Strip punctuation for checking logic, but keep it for display
+                const cleanWord = word.replace(/[.,?'!]/g, '');
+                const punctuation = word.slice(cleanWord.length);
+                
+                if (wordCount % 10 === 0) {
+                    act1Answers.push(cleanWord.toLowerCase());
+                    html += `<input type="text" id="act1-input-${index}" class="shiny-input w-24 mx-1 text-center font-bold" data-answer="${cleanWord.toLowerCase()}">${punctuation} `;
+                } else {
+                    html += `${word} `;
+                }
+            });
+            container.innerHTML = html;
+        }
+
+        function checkAct1() {
+            let correct = 0;
+            document.querySelectorAll('#act1-container input').forEach(input => {
+                const ans = input.value.trim().toLowerCase();
+                const expected = input.getAttribute('data-answer');
+                if (ans === expected) {
+                    correct++;
+                    input.classList.add('bg-green-100', 'border-green-500');
+                    input.parentElement.innerHTML = input.outerHTML + ` <span class="feedback-correct">✔️</span>`;
+                } else {
+                    input.classList.add('bg-red-100', 'border-red-500');
+                    input.parentElement.innerHTML = input.outerHTML + ` <span class="feedback-incorrect">❌ (${expected})</span>`;
+                }
+                document.getElementById(input.id).disabled = true; // Lock
+            });
+            scores.act1.correct = correct;
+            document.getElementById('act1-feedback').innerHTML = `<p class="font-bold text-xl">Score: ${correct}/${scores.act1.total}</p><p class="text-sm italic">Explanations: The missing words reflect the exact lyrics. Always read the context before and after the gap.</p>`;
+            document.getElementById('act1-feedback').classList.remove('hidden');
+            document.getElementById('btn-check-1').disabled = true;
+        }
+
+        // Activity 2
+        const act2Data = [
+            { id: 1, phrase: "1. not clean room / have robot", answer: "D" },
+            { id: 2, phrase: "2. machine help / ride bike up a hill", answer: "A" },
+            { id: 3, phrase: "3. invention help homework / more time for friends", answer: "C" },
+            { id: 4, phrase: "4. machine can get places around the world / 10 seconds", answer: "B" }
+        ];
+
+        function generateAct2() {
+            const container = document.getElementById('act2-container');
+            let html = '';
+            act2Data.forEach(item => {
+                html += `
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg shadow border border-gray-200 dark:border-gray-600">
+                    <p class="font-bold mb-2">${item.phrase}</p>
+                    <div class="flex items-center gap-3 mb-2">
+                        <label>Matches Image:</label>
+                        <select id="act2-sel-${item.id}" class="shiny-input w-20">
+                            <option value="">--</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+                    <textarea id="act2-txt-${item.id}" class="shiny-input w-full mt-2" rows="2" placeholder="Make a sentence explaining the invention..."></textarea>
+                    <div id="act2-fdbk-${item.id}" class="mt-1 text-sm"></div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function checkAct2() {
+            let correct = 0;
+            act2Data.forEach(item => {
+                const sel = document.getElementById(`act2-sel-${item.id}`);
+                const txt = document.getElementById(`act2-txt-${item.id}`);
+                const fdbk = document.getElementById(`act2-fdbk-${item.id}`);
+                
+                sel.disabled = true;
+                txt.disabled = true;
+
+                if (sel.value === item.answer) {
+                    correct++;
+                    sel.classList.add('bg-green-100');
+                    fdbk.innerHTML = `<span class="feedback-correct">✔️ Match Correct!</span>`;
+                } else {
+                    sel.classList.add('bg-red-100');
+                    fdbk.innerHTML = `<span class="feedback-incorrect">❌ Incorrect. Correct match is ${item.answer}.</span>`;
+                }
+            });
+            scores.act2.correct = correct;
+            document.getElementById('act2-feedback').innerHTML = `<p class="font-bold text-xl">Score: ${correct}/${scores.act2.total}</p>`;
+            document.getElementById('act2-feedback').classList.remove('hidden');
+            document.getElementById('btn-check-2').disabled = true;
+        }
+
+        // Activity 3
+        const act3Data = [
+            { q: "1. Many people think that you have to be older", a: "b" },
+            { q: "2. The point is that he invented something", a: "a" },
+            { q: "3. It’s not a good idea", a: "d" },
+            { q: "4. After leaving school, you should", a: "c" }
+        ];
+
+        function generateAct3() {
+            const container = document.getElementById('act3-container');
+            let html = '';
+            act3Data.forEach((item, index) => {
+                html += `
+                <div class="flex items-center gap-4 bg-gray-50 dark:bg-gray-700 p-3 rounded-lg">
+                    <p class="flex-grow font-semibold text-lg">${item.q}</p>
+                    <select id="act3-sel-${index}" class="shiny-input w-24 text-center">
+                        <option value="">--</option>
+                        <option value="a">a</option>
+                        <option value="b">b</option>
+                        <option value="c">c</option>
+                        <option value="d">d</option>
+                    </select>
+                    <span id="act3-fdbk-${index}" class="w-8"></span>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function checkAct3() {
+            let correct = 0;
+            act3Data.forEach((item, index) => {
+                const sel = document.getElementById(`act3-sel-${index}`);
+                const fdbk = document.getElementById(`act3-fdbk-${index}`);
+                sel.disabled = true;
+                
+                if (sel.value === item.a) {
+                    correct++;
+                    sel.classList.add('bg-green-100');
+                    fdbk.innerHTML = `✔️`;
+                } else {
+                    sel.classList.add('bg-red-100');
+                    fdbk.innerHTML = `❌ <br><small>(${item.a})</small>`;
+                }
+            });
+            scores.act3.correct = correct;
+            document.getElementById('act3-feedback').innerHTML = `<p class="font-bold text-xl mt-2">Score: ${correct}/${scores.act3.total}</p>`;
+            document.getElementById('act3-feedback').classList.remove('hidden');
+            document.getElementById('btn-check-3').disabled = true;
+        }
+
+        // Activity 4
+        const act4Data = [
+            { q: "1. You ______ start with an idea to help other people.", a: "should" },
+            { q: "2. You ______ think “How can I get rich?”", a: "shouldn't" },
+            { q: "3. You ______ only talk to people that you can trust about your ideas.", a: "should" },
+            { q: "4. You ______ work on all the ideas at the same time.", a: "shouldn't" },
+            { q: "5. You ______ get a job and invent things as a hobby.", a: "should" },
+            { q: "6. You ______ make sure that you have a job.", a: "should" }
+        ];
+
+        function generateAct4() {
+            const container = document.getElementById('act4-container');
+            let html = '';
+            act4Data.forEach((item, index) => {
+                const parts = item.q.split("______");
+                html += `
+                <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded-lg">
+                    ${parts[0]} 
+                    <select id="act4-sel-${index}" class="shiny-input font-bold text-blue-800 dark:text-red-400">
+                        <option value="">--select--</option>
+                        <option value="should">should</option>
+                        <option value="shouldn't">shouldn't</option>
+                    </select>
+                    ${parts[1]}
+                    <span id="act4-fdbk-${index}" class="ml-2 block mt-1"></span>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function checkAct4() {
+            let correct = 0;
+            act4Data.forEach((item, index) => {
+                const sel = document.getElementById(`act4-sel-${index}`);
+                const fdbk = document.getElementById(`act4-fdbk-${index}`);
+                sel.disabled = true;
+                if (sel.value === item.a) {
+                    correct++;
+                    sel.classList.add('bg-green-100');
+                    fdbk.innerHTML = `<span class="feedback-correct text-sm">✔️ Correct</span>`;
+                } else {
+                    sel.classList.add('bg-red-100');
+                    fdbk.innerHTML = `<span class="feedback-incorrect text-sm">❌ Correct answer: ${item.a}. Reason: Look at context of advice given.</span>`;
+                }
+            });
+            scores.act4.correct = correct;
+            document.getElementById('act4-feedback').innerHTML = `<p class="font-bold text-xl mt-2">Score: ${correct}/${scores.act4.total}</p>`;
+            document.getElementById('act4-feedback').classList.remove('hidden');
+            document.getElementById('btn-check-4').disabled = true;
+        }
+
+        // Activity 5
+        const act5Texts = [
+            "<strong>Sarah (Grades):</strong> I study a lot for my math tests, but I always get bad grades. I don't understand the teacher when he speaks fast. I feel sad and I don't know what to do.",
+            "<strong>Tom (Homework):</strong> I have too much homework every day. I start at 4 PM and finish at 9 PM. I have no time to play sports or relax. I am very tired in the mornings.",
+            "<strong>Emma (Friends):</strong> My best friend is angry with me. I forgot her birthday last week. Now she doesn't want to talk to me at school. I miss her.",
+            "<strong>Leo (Sleep):</strong> I always play video games until 1 AM. Then I can't wake up for school. My parents are angry because I am often late."
+        ];
+
+        function generateAct5() {
+            const container = document.getElementById('act5-container');
+            let html = '';
+            act5Texts.forEach((text, index) => {
+                html += `
+                <div class="bg-yellow-50 dark:bg-gray-700 p-5 rounded-lg border-2 border-yellow-200 dark:border-gray-500 shadow-md">
+                    <p class="mb-4 text-base italic">${text}</p>
+                    <label class="font-bold">Your Advice (use should/shouldn't):</label>
+                    <textarea id="act5-txt-${index}" class="shiny-input w-full mt-2" rows="3" placeholder="e.g. You should talk to your teacher..."></textarea>
+                    <div id="act5-fdbk-${index}" class="mt-2 text-sm"></div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function checkAct5() {
+            let correct = 0;
+            act5Texts.forEach((_, index) => {
+                const txt = document.getElementById(`act5-txt-${index}`);
+                const fdbk = document.getElementById(`act5-fdbk-${index}`);
+                const val = txt.value.toLowerCase();
+                txt.disabled = true;
+
+                if (val.length > 10 && (val.includes('should') || val.includes("shouldn't") || val.includes("should not"))) {
+                    correct++;
+                    txt.classList.add('bg-green-50');
+                    fdbk.innerHTML = `<span class="feedback-correct">✔️ Good effort! (Grammar/Spelling requires manual teacher review, but keyword found).</span>`;
+                } else {
+                    txt.classList.add('bg-red-50');
+                    fdbk.innerHTML = `<span class="feedback-incorrect">❌ Make sure you write a complete sentence using 'should' or 'shouldn't'.</span>`;
+                }
+            });
+            scores.act5.correct = correct;
+            document.getElementById('act5-feedback').innerHTML = `<p class="font-bold text-xl mt-2">Score: ${correct}/${scores.act5.total} (Auto-graded based on keywords)</p>`;
+            document.getElementById('act5-feedback').classList.remove('hidden');
+            document.getElementById('btn-check-5').disabled = true;
+        }
+
+        // Activity 6
+        const act6Questions = [
+            { q: "1 What do you have to do before you can use the Trendy-wise?", keys: ["photo", "clothes", "wardrobe", "take"] },
+            { q: "2 What mustn’t you forget to do?", keys: ["shoes", "socks", "photos"] },
+            { q: "3 What other thing do you have to do?", keys: ["type", "event", "occasion"] },
+            { q: "4 How does the DreamCatcher work?", keys: ["tell", "speak", "microphone", "want"] },
+            { q: "5 Let’s say you have a dangerous dream. How does the DreamCatcher help you?", keys: ["safe", "protect", "down", "walk"] },
+            { q: "6 What mustn’t you do when you use the DreamCatcher?", keys: ["every", "night"] }
+        ];
+
+        function generateAct6() {
+            const container = document.getElementById('act6-container');
+            let html = '';
+            act6Questions.forEach((item, index) => {
+                html += `
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                    <p class="font-bold mb-2">${item.q}</p>
+                    <input type="text" id="act6-txt-${index}" class="shiny-input w-full" placeholder="Type your answer...">
+                    <div id="act6-fdbk-${index}" class="mt-2 text-sm"></div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function checkAct6() {
+            let correct = 0;
+            act6Questions.forEach((item, index) => {
+                const txt = document.getElementById(`act6-txt-${index}`);
+                const fdbk = document.getElementById(`act6-fdbk-${index}`);
+                const val = txt.value.toLowerCase();
+                txt.disabled = true;
+
+                // Simple keyword checking for automated grading
+                let matched = false;
+                item.keys.forEach(k => {
+                    if (val.includes(k)) matched = true;
+                });
+
+                if (matched && val.length > 2) {
+                    correct++;
+                    txt.classList.add('bg-green-100');
+                    fdbk.innerHTML = `<span class="feedback-correct">✔️ Accepted.</span>`;
+                } else {
+                    txt.classList.add('bg-red-100');
+                    fdbk.innerHTML = `<span class="feedback-incorrect">❌ Review your answer. Look for keywords like: ${item.keys.join(', ')}</span>`;
+                }
+            });
+            scores.act6.correct = correct;
+            document.getElementById('act6-feedback').innerHTML = `<p class="font-bold text-xl mt-2">Score: ${correct}/${scores.act6.total} (Keyword Checked)</p>`;
+            document.getElementById('act6-feedback').classList.remove('hidden');
+            document.getElementById('btn-check-6').disabled = true;
+        }
+
+        // Activity 7
+        const verbs = [
+            ["go", "went", "gone"], ["see", "saw", "seen"], ["eat", "ate", "eaten"],
+            ["take", "took", "taken"], ["write", "wrote", "written"], ["speak", "spoke", "spoken"],
+            ["give", "gave", "given"], ["know", "knew", "known"], ["break", "broke", "broken"],
+            ["drive", "drove", "driven"], ["fly", "flew", "flown"], ["draw", "drew", "drawn"],
+            ["fall", "fell", "fallen"], ["choose", "chose", "chosen"], ["forget", "forgot", "forgotten"],
+            ["swim", "swam", "swum"], ["drink", "drank", "drunk"], ["sing", "sang", "sung"],
+            ["ring", "rang", "rung"], ["hide", "hid", "hidden"]
+        ];
+
+        function generateAct7() {
+            const container = document.getElementById('act7-container');
+            let html = '';
+            verbs.forEach((v, index) => {
+                html += `
+                <tr class="border-b border-gray-200 dark:border-gray-600">
+                    <td class="p-3 font-bold text-lg">${index + 1}. ${v[0]}</td>
+                    <td class="p-3">
+                        <input type="text" id="act7-p1-${index}" class="shiny-input w-full md:w-4/5" data-ans="${v[1]}">
+                        <div id="act7-fdbk1-${index}" class="text-xs mt-1"></div>
+                    </td>
+                    <td class="p-3">
+                        <input type="text" id="act7-p2-${index}" class="shiny-input w-full md:w-4/5" data-ans="${v[2]}">
+                        <div id="act7-fdbk2-${index}" class="text-xs mt-1"></div>
+                    </td>
+                </tr>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function checkAct7() {
+            let correct = 0;
+            verbs.forEach((v, index) => {
+                const in1 = document.getElementById(`act7-p1-${index}`);
+                const in2 = document.getElementById(`act7-p2-${index}`);
+                const fb1 = document.getElementById(`act7-fdbk1-${index}`);
+                const fb2 = document.getElementById(`act7-fdbk2-${index}`);
+                
+                in1.disabled = true;
+                in2.disabled = true;
+
+                if (in1.value.trim().toLowerCase() === v[1]) {
+                    correct++;
+                    in1.classList.add('bg-green-100');
+                } else {
+                    in1.classList.add('bg-red-100');
+                    fb1.innerHTML = `<span class="feedback-incorrect">${v[1]}</span>`;
+                }
+
+                if (in2.value.trim().toLowerCase() === v[2]) {
+                    correct++;
+                    in2.classList.add('bg-green-100');
+                } else {
+                    in2.classList.add('bg-red-100');
+                    fb2.innerHTML = `<span class="feedback-incorrect">${v[2]}</span>`;
+                }
+            });
+            scores.act7.correct = correct;
+            document.getElementById('act7-feedback').innerHTML = `<p class="font-bold text-xl mt-2">Score: ${correct}/${scores.act7.total}</p>`;
+            document.getElementById('act7-feedback').classList.remove('hidden');
+            document.getElementById('btn-check-7').disabled = true;
+        }
+
+        // Activity 8
+        const likertQuestions = [
+            "1. I understand how to use 'should' and 'shouldn't'.",
+            "2. I can read and understand texts about inventions.",
+            "3. I can identify and write the past and past perfect of irregular verbs.",
+            "4. I can listen to a song and catch missing words.",
+            "5. I feel confident about my English progress in Unit 7."
+        ];
+
+        function generateAct8() {
+            const container = document.getElementById('act8-container');
+            let html = '';
+            const options = ["Strongly Disagree", "Disagree", "Neutral", "Agree", "Strongly Agree"];
+            
+            likertQuestions.forEach((q, index) => {
+                html += `
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg shadow-sm border border-gray-200 dark:border-gray-600">
+                    <p class="font-bold mb-3">${q}</p>
+                    <div class="flex flex-wrap gap-4">
+                        ${options.map((opt, i) => `
+                            <label class="flex items-center gap-2 cursor-pointer bg-white dark:bg-gray-800 px-3 py-2 rounded border border-gray-300 dark:border-gray-500 hover:bg-blue-50 dark:hover:bg-gray-600 transition">
+                                <input type="radio" name="likert-${index}" value="${i+1}" class="w-4 h-4 text-blue-600">
+                                <span>${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        // --- Submission & Results ---
+        function submitAll() {
+            // Collect any unchecked answers (optional, but requested to allow checking even if incomplete)
+            // Just move to section 9
+            showSection(9);
+            generateResults();
+        }
+
+        function generateResults() {
+            // Calculate Percentages
+            const getPct = (act) => act.total === 0 ? 0 : Math.round((act.correct / act.total) * 100);
+            const p1 = getPct(scores.act1);
+            const p2 = getPct(scores.act2);
+            const p3 = getPct(scores.act3);
+            const p4 = getPct(scores.act4);
+            const p5 = getPct(scores.act5);
+            const p6 = getPct(scores.act6);
+            const p7 = getPct(scores.act7);
+
+            const totalCorrect = scores.act1.correct + scores.act2.correct + scores.act3.correct + scores.act4.correct + scores.act5.correct + scores.act6.correct + scores.act7.correct;
+            const totalPossible = scores.act1.total + scores.act2.total + scores.act3.total + scores.act4.total + scores.act5.total + scores.act6.total + scores.act7.total;
+            const overallPct = Math.round((totalCorrect / totalPossible) * 100);
+
+            // Update UI text
+            const studentName = document.getElementById('studentName').value || "Student";
+            document.getElementById('overallScoreText').innerText = `${studentName}, your overall score is ${overallPct}% (${totalCorrect}/${totalPossible}).`;
+            
+            let feedback = "";
+            if (overallPct >= 90) feedback = "Excellent work! You have mastered Unit 7! 🌟";
+            else if (overallPct >= 70) feedback = "Great job! You have a solid understanding, but review some small details. 👍";
+            else if (overallPct >= 50) feedback = "Good effort! Try reviewing the grammar and vocabulary sections again. 📚";
+            else feedback = "Keep trying! Practice makes perfect. Review the unit materials and ask your teacher for help. 💪";
+            document.getElementById('overallFeedbackText').innerText = feedback;
+
+            // Generate Recommendations
+            const recList = document.getElementById('recommendationsList');
+            recList.innerHTML = '';
+            const recommendations = [
+                `<strong>Listening (Song):</strong> ${p1 < 70 ? "Listen to more English songs and try writing down the lyrics." : "Great listening skills! Keep enjoying English media."}`,
+                `<strong>Vocabulary (Inventions):</strong> ${p2 < 70 ? "Review invention vocabulary and practice describing objects in your room." : "Excellent vocabulary retention."}`,
+                `<strong>Listening (Expert Advice):</strong> ${p3 < 70 ? "Practice listening for context clues in conversations to match ideas." : "You matched the expert advice perfectly."}`,
+                `<strong>Grammar (Should/Shouldn't):</strong> ${p4 < 70 ? "Review the grammar rules for giving advice with modal verbs." : "You understand how to give advice well."}`,
+                `<strong>Writing (Advice):</strong> ${p5 < 70 ? "Practice writing short advice sentences for common daily problems." : "Your written advice structure looks solid."}`,
+                `<strong>Reading Comprehension:</strong> ${p6 < 70 ? "Read short sci-fi texts or product reviews to improve reading speed." : "Strong reading comprehension skills."}`,
+                `<strong>Irregular Verbs:</strong> ${p7 < 80 ? "Memorize the list of common irregular verbs (past and past perfect) daily." : "Amazing verb conjugation memory!"}`,
+                `<strong>General Strategy:</strong> Always spend 10-15 minutes a day reviewing Unit 7 materials to maintain fluency.`
+            ];
+            
+            recommendations.forEach(rec => {
+                recList.innerHTML += `<li>${rec}</li>`;
+            });
+
+            // Draw Chart
+            const ctx = document.getElementById('resultsChart').getContext('2d');
+            if(chartInstance) chartInstance.destroy();
+            
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Act 1 (Song)', 'Act 2 (Vocab)', 'Act 3 (Listen)', 'Act 4 (Grammar)', 'Act 5 (Writing)', 'Act 6 (Reading)', 'Act 7 (Verbs)'],
+                    datasets: [{
+                        label: 'Score Percentage (%)',
+                        data: [p1, p2, p3, p4, p5, p6, p7],
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)',
+                            'rgba(255, 159, 64, 0.7)',
+                            'rgba(1, 33, 105, 0.7)' // Britain Blue
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)',
+                            'rgba(255, 159, 64, 1)',
+                            'rgba(1, 33, 105, 1)'
+                        ],
+                        borderWidth: 2,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                color: document.documentElement.classList.contains('dark') ? '#fff' : '#666'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: document.documentElement.classList.contains('dark') ? '#fff' : '#666'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: document.documentElement.classList.contains('dark') ? '#fff' : '#666'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set today's date automatically on the calendar dropdown
+            document.getElementById('studentDate').valueAsDate = new Date();
+            
+            generateAct1();
+            generateAct2();
+            generateAct3();
+            generateAct4();
+            generateAct5();
+            generateAct6();
+            generateAct7();
+            generateAct8();
+        });
+    </script>
+</body>
+</html>
